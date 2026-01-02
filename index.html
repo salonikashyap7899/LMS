@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Library Management System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .glass-dark {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .floating-book {
+            position: absolute;
+            font-size: 2rem;
+            animation: float 6s ease-in-out infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .book-1 { top: 10%; left: 10%; animation-delay: 0s; }
+        .book-2 { top: 20%; right: 15%; animation-delay: 1s; }
+        .book-3 { bottom: 15%; left: 20%; animation-delay: 2s; }
+        .book-4 { bottom: 25%; right: 10%; animation-delay: 3s; }
+
+        .glow {
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.6);
+            transition: all 0.3s ease;
+        }
+
+        .glow:hover {
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.9);
+            transform: translateY(-2px);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-gradient::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-gradient:hover::before {
+            left: 100%;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .card-3d {
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+        }
+
+        .card-3d:hover {
+            transform: translateY(-5px) rotateX(2deg);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .pulse-live {
+            animation: pulse-live 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-live {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-indicator {
+            position: absolute;
+            bottom: 0;
+            height: 3px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .input-float {
+            position: relative;
+            margin-top: 1.5rem;
+        }
+
+        .input-float input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 0.5rem;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .input-float input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .input-float label {
+            position: absolute;
+            left: 1rem;
+            top: 0.75rem;
+            color: rgba(255, 255, 255, 0.7);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .input-float input:focus + label,
+        .input-float input:not(:placeholder-shown) + label {
+            top: -0.5rem;
+            left: 0.5rem;
+            font-size: 0.75rem;
+            background: #764ba2;
+            padding: 0 0.5rem;
+            border-radius: 0.25rem;
+            color: white;
+        }
+
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            animation: slideIn 0.3s ease-out, slideOut 0.3s ease-in 2.7s;
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .overdue-glow {
+            animation: overdue-pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes overdue-pulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+            50% { box-shadow: 0 0 25px rgba(239, 68, 68, 0.8); }
+        }
+
+        .paid-badge {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            animation: glow-green 2s ease-in-out infinite;
+        }
+
+        @keyframes glow-green {
+            0%, 100% { box-shadow: 0 0 5px rgba(16, 185, 129, 0.5); }
+            50% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.8); }
+        }
+
+        .loading-spinner {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .category-badge-fiction { background: linear-gradient(135deg, #ec4899 0%, #be185d 100%); }
+        .category-badge-textbook { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        .category-badge-nonfiction { background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%); }
+
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.1) 100%);
+        }
+
+        .book-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .book-card:hover .book-image {
+            transform: scale(1.1);
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, rgba(255,255,255,0.1) 25%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0.1) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .price-tag {
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            animation: price-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes price-glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(251, 191, 36, 0.5); }
+            50% { box-shadow: 0 0 15px rgba(251, 191, 36, 0.8); }
+        }
+
+        .honor-badge {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+            animation: honor-pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes honor-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .search-bar {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .search-bar:focus {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        .pulse-text {
+            animation: pulse-text 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-text {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .success-glow {
+            animation: success-pulse 1s ease-in-out;
+        }
+
+        @keyframes success-pulse {
+            0%, 100% { box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
+            50% { box-shadow: 0 0 30px rgba(16, 185, 129, 0.8); }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass-dark shadow-xl">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="showSection('hero')">
+                    <div class="text-3xl">📚</div>
+                    <span class="text-white font-bold text-xl gradient-text">College Library</span>
+                </div>
+                
+                <div class="flex items-center space-x-4" id="navContent">
+                    <!-- Will be populated by JS -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="fixed top-20 right-4 z-50 space-y-2"></div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        
+        <!-- Hero Section -->
+        <div id="heroSection" class="fade-in">
+            <div class="hero-bg rounded-3xl p-12 shadow-2xl overflow-hidden relative">
+                <!-- Floating Books -->
+                <div class="floating-book book-1">📚</div>
+                <div class="floating-book book-2">📖</div>
+                <div class="floating-book book-3">📗</div>
+                <div class="floating-book book-4">📘</div>
+
+                <div class="relative z-10 text-center">
+                    <h1 class="text-5xl font-bold text-white mb-4 drop-shadow-lg">
+                        Welcome to <span class="gradient-text">Digital Library</span>
+                    </h1>
+                    <p class="text-xl text-white/90 mb-8 font-light">
+                        Browse, borrow, and read with real-time tracking
+                    </p>
+                    
+                    <div class="flex justify-center gap-4 flex-wrap" id="heroButtons">
+                        <!-- Will be populated by JS -->
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4" id="heroStats">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Section -->
+        <div id="loginSection" class="hidden fade-in">
+            <div class="max-w-md mx-auto glass rounded-3xl p-8 shadow-2xl">
+                <h2 class="text-3xl font-bold text-white text-center mb-8">Welcome Back!</h2>
+                
+                <div class="space-y-4">
+                    <div class="input-float">
+                        <input type="email" id="loginEmail" placeholder=" " required>
+                        <label>Email Address</label>
+                    </div>
+                    
+                    <div class="input-float">
+                        <input type="password" id="loginPassword" placeholder=" " required>
+                        <label>Password</label>
+                    </div>
+
+                    <button onclick="login()" class="w-full btn-gradient text-white font-bold py-3 rounded-xl mt-6">
+                        Login
+                    </button>
+
+                    <div class="text-center text-white/80 mt-4">
+                        Don't have an account? 
+                        <button onclick="showSection('register')" class="text-white font-semibold underline hover:text-yellow-300">
+                            Register Now
+                        </button>
+                    </div>
+
+                    <div class="text-center text-white/60 text-sm mt-4 p-4 glass rounded-lg">
+                        <p class="font-bold mb-2">Demo Credentials:</p>
+                        <p>Email: <strong>demo@college.edu</strong></p>
+                        <p>Password: <strong>123456</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Section -->
+        <div id="registerSection" class="hidden fade-in">
+            <div class="max-w-2xl mx-auto glass rounded-3xl p-8 shadow-2xl">
+                <h2 class="text-3xl font-bold text-white text-center mb-8">Create Your Account</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="input-float">
+                        <input type="text" id="regName" placeholder=" " required>
+                        <label>Full Name</label>
+                    </div>
+                    
+                    <div class="input-float">
+                        <input type="email" id="regEmail" placeholder=" " required>
+                        <label>College Email</label>
+                    </div>
+
+                    <div class="input-float">
+                        <input type="text" id="regCollege" placeholder=" " required>
+                        <label>College/University</label>
+                    </div>
+
+                    <div class="input-float">
+                        <input type="text" id="regRoll" placeholder=" " required>
+                        <label>Roll Number</label>
+                    </div>
+
+                    <div class="input-float md:col-span-2">
+                        <input type="password" id="regPassword" placeholder=" " required>
+                        <label>Password</label>
+                    </div>
+
+                    <div class="input-float md:col-span-2">
+                        <input type="password" id="regConfirmPassword" placeholder=" " required>
+                        <label>Confirm Password</label>
+                    </div>
+                </div>
+
+                <button onclick="register()" class="w-full btn-gradient text-white font-bold py-3 rounded-xl mt-6">
+                    Create Account
+                </button>
+
+                <div class="text-center text-white/80 mt-4">
+                    Already have an account? 
+                    <button onclick="showSection('login')" class="text-white font-semibold underline hover:text-yellow-300">
+                        Login
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Home Section -->
+        <div id="homeSection" class="hidden fade-in">
+            <div class="space-y-8">
+                <!-- Welcome Card -->
+                <div class="glass rounded-3xl p-8 shadow-2xl">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h2 class="text-3xl font-bold text-white mb-2">
+                                Welcome, <span id="welcomeName" class="gradient-text"></span>!
+                            </h2>
+                            <p class="text-white/80">Ready to explore the library?</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="profile-avatar" id="profileAvatar">?</div>
+                            <div class="text-right">
+                                <div class="text-white font-bold" id="honorScore">Honor: 100</div>
+                                <div class="text-xs text-white/70" id="studentIdDisplay"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <button onclick="showSection('search')" class="glass rounded-2xl p-6 hover:scale-105 transition-all duration-300 glow">
+                        <div class="text-5xl mb-3">🔍</div>
+                        <div class="text-xl font-bold text-white mb-1">Browse Books</div>
+                        <div class="text-white/70 text-sm">Search & filter 100+ books</div>
+                    </button>
+
+                    <button onclick="showSection('borrowed')" class="glass rounded-2xl p-6 hover:scale-105 transition-all duration-300 glow">
+                        <div class="text-5xl mb-3">📚</div>
+                        <div class="text-xl font-bold text-white mb-1">My Books</div>
+                        <div class="text-white/70 text-sm" id="myBooksCount">Track reading & charges</div>
+                    </button>
+
+                    <button onclick="showSection('profile')" class="glass rounded-2xl p-6 hover:scale-105 transition-all duration-300 glow">
+                        <div class="text-5xl mb-3">👤</div>
+                        <div class="text-xl font-bold text-white mb-1">Profile</div>
+                        <div class="text-white/70 text-sm">View history & stats</div>
+                    </button>
+                </div>
+
+                <!-- Stats Dashboard -->
+                <div class="glass rounded-3xl p-8 shadow-2xl">
+                    <h3 class="text-2xl font-bold text-white mb-6">Library Dashboard</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="dashboardStats">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Section -->
+        <div id="searchSection" class="hidden fade-in">
+            <div class="space-y-6">
+                <!-- Search Bar -->
+                <div class="glass rounded-3xl p-6 shadow-2xl">
+                    <div class="flex gap-4 mb-4">
+                        <input type="text" id="searchInput" 
+                               class="search-bar flex-1 text-white px-6 py-3 rounded-xl placeholder-white/50" 
+                               placeholder="Search by title, author, or ISBN..."
+                               onkeyup="searchBooks()">
+                        <button onclick="searchBooks()" class="btn-gradient px-8 py-3 rounded-xl text-white font-bold">
+                            Search
+                        </button>
+                    </div>
+                    
+                    <!-- Filters -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterBooks('all')" class="filter-btn badge bg-white/20 hover:bg-white/30 text-white">All</button>
+                        <button onclick="filterBooks('available')" class="filter-btn badge bg-green-500/80 hover:bg-green-500 text-white">Available</button>
+                        <button onclick="filterBooks('fiction')" class="filter-btn badge category-badge-fiction text-white">Fiction</button>
+                        <button onclick="filterBooks('nonfiction')" class="filter-btn badge category-badge-nonfiction text-white">Non-Fiction</button>
+                        <button onclick="filterBooks('textbook')" class="filter-btn badge category-badge-textbook text-white">Textbooks</button>
+                    </div>
+                </div>
+
+                <!-- Results -->
+                <div id="searchResults" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Will be populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Borrowed Books Section -->
+        <div id="borrowedSection" class="hidden fade-in">
+            <div class="space-y-6">
+                <div class="glass rounded-3xl p-6 shadow-2xl">
+                    <h2 class="text-3xl font-bold text-white mb-2">My Books</h2>
+                    <p class="text-white/80">Track your borrowed books and real-time charges</p>
+                </div>
+
+                <div id="borrowedBooksList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Will be populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Section -->
+        <div id="adminSection" class="hidden fade-in">
+            <div class="space-y-6">
+                <!-- Admin Header -->
+                <div class="glass rounded-3xl p-6 shadow-2xl">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h2 class="text-3xl font-bold text-white mb-2">Admin Panel</h2>
+                            <p class="text-white/80">Manage books, users, and transactions</p>
+                        </div>
+                        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-xl font-bold transition-all">
+                            Logout
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Admin Tabs -->
+                <div class="glass rounded-3xl p-6 shadow-2xl">
+                    <div class="flex gap-4 mb-6 border-b border-white/20 pb-4 overflow-x-auto">
+                        <button onclick="showAdminTab('manageBooks')" class="admin-tab-btn text-white font-bold px-4 py-2 hover:text-yellow-300 whitespace-nowrap">
+                            Manage Books
+                        </button>
+                        <button onclick="showAdminTab('addBook')" class="admin-tab-btn text-white/70 font-bold px-4 py-2 hover:text-white whitespace-nowrap">
+                            Add Book
+                        </button>
+                        <button onclick="showAdminTab('viewAll')" class="admin-tab-btn text-white/70 font-bold px-4 py-2 hover:text-white whitespace-nowrap">
+                            All Transactions
+                        </button>
+                        <button onclick="showAdminTab('students')" class="admin-tab-btn text-white/70 font-bold px-4 py-2 hover:text-white whitespace-nowrap">
+                            Students
+                        </button>
+                    </div>
+
+                    <!-- Manage Books Tab -->
+                    <div id="manageBooksTab" class="admin-tab hidden">
+                        <div id="adminBookList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Will be populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Add Book Tab -->
+                    <div id="addBookTab" class="admin-tab hidden">
+                        <div class="glass rounded-2xl p-6">
+                            <h3 class="text-xl font-bold text-white mb-4">Add New Book</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <input type="text" id="newBookTitle" placeholder="Title" class="glass rounded-lg px-4 py-3 text-white placeholder-white/50">
+                                <input type="text" id="newBookAuthor" placeholder="Author" class="glass rounded-lg px-4 py-3 text-white placeholder-white/50">
+                                <input type="text" id="newBookISBN" placeholder="ISBN" class="glass rounded-lg px-4 py-3 text-white placeholder-white/50">
+                                <select id="newBookCategory" class="glass rounded-lg px-4 py-3 text-white">
+                                    <option value="">Select Category</option>
+                                    <option value="fiction">Fiction</option>
+                                    <option value="nonfiction">Non-Fiction</option>
+                                    <option value="textbook">Textbook</option>
+                                </select>
+                                <input type="number" id="newBookQuantity" placeholder="Quantity" class="glass rounded-lg px-4 py-3 text-white placeholder-white/50">
+                                <input type="number" id="newBookPrice" placeholder="Hourly Rate ($1-5)" min="1" max="5" step="0.5" class="glass rounded-lg px-4 py-3 text-white placeholder-white/50">
+                                <input type="text" id="newBookImage" placeholder="Image URL (optional)" class="glass rounded-lg px-4 py-3 text-white placeholder-white/50 md:col-span-2">
+                            </div>
+                            <button onclick="addNewBook()" class="btn-gradient text-white font-bold py-3 rounded-xl mt-4 w-full">
+                                Add Book
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- View All Transactions Tab -->
+                    <div id="viewAllTab" class="admin-tab hidden">
+                        <div class="glass rounded-2xl p-6 overflow-x-auto">
+                            <h3 class="text-xl font-bold text-white mb-4">All Active Transactions</h3>
+                            <div id="allTransactionsList" class="text-white">
+                                <!-- Will be populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Students Tab -->
+                    <div id="studentsTab" class="admin-tab hidden">
+                        <div class="glass rounded-2xl p-6">
+                            <h3 class="text-xl font-bold text-white mb-4">Student Database</h3>
+                            <div id="studentsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- Will be populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Section -->
+        <div id="profileSection" class="hidden fade-in">
+            <div class="space-y-6">
+                <div class="glass rounded-3xl p-8 shadow-2xl">
+                    <div class="flex justify-between items-start">
+                        <div class="space-y-2">
+                            <h2 class="text-3xl font-bold text-white">My Profile</h2>
+                            <div class="text-white/80 space-y-1" id="profileDetails">
+                                <!-- Will be populated by JS -->
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center gap-2">
+                            <div class="profile-avatar text-2xl" id="profileAvatarLarge">?</div>
+                            <div class="honor-badge text-white px-4 py-1 rounded-full text-sm font-bold" id="honorBadge">
+                                Honor: 100
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Payment History -->
+                    <div class="glass rounded-3xl p-6 shadow-2xl">
+                        <h3 class="text-xl font-bold text-white mb-4">Payment History</h3>
+                        <div id="paymentHistory" class="space-y-3 text-white/90">
+                            <!-- Will be populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Reading Stats -->
+                    <div class="glass rounded-3xl p-6 shadow-2xl">
+                        <h3 class="text-xl font-bold text-white mb-4">Reading Statistics</h3>
+                        <div id="readingStats" class="space-y-3 text-white/90">
+                            <!-- Will be populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-8 py-3 rounded-xl font-bold transition-all">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-12 glass-dark py-8 text-center text-white/70">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="text-lg font-semibold gradient-text mb-2">College Library Management System</p>
+            <p class="text-sm">Real-time tracking • Secure payments • Honor System</p>
+            <p class="text-xs mt-2 opacity-60">© 2024 Digital Library. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ==================== DATA & STATE ====================
+        let books = [
+            // Fiction (₹1.50-₹2.50/hour)
+            { id: 1, title: "Harry Potter & The Sorcerer's Stone", author: "J.K. Rowling", isbn: "978-0439708180", category: "fiction", quantity: 15, available: 12, price: 2.0, image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400&h=250&fit=crop" },
+            { id: 2, title: "The Great Gatsby", author: "F. Scott Fitzgerald", isbn: "978-0743273565", category: "fiction", quantity: 12, available: 10, price: 1.5, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+            { id: 3, title: "Pride and Prejudice", author: "Jane Austen", isbn: "978-0141439518", category: "fiction", quantity: 10, available: 8, price: 1.5, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 4, title: "The Hobbit", author: "J.R.R. Tolkien", isbn: "978-0547928227", category: "fiction", quantity: 8, available: 6, price: 2.5, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 5, title: "1984", author: "George Orwell", isbn: "978-0451524935", category: "fiction", quantity: 15, available: 12, price: 2.0, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 6, title: "Dune", author: "Frank Herbert", isbn: "978-0441013593", category: "fiction", quantity: 10, available: 7, price: 2.5, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 7, title: "The Catcher in the Rye", author: "J.D. Salinger", isbn: "978-0316769488", category: "fiction", quantity: 8, available: 6, price: 1.5, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+            { id: 8, title: "To Kill a Mockingbird", author: "Harper Lee", isbn: "978-0061120084", category: "fiction", quantity: 12, available: 10, price: 2.0, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 9, title: "The Lord of the Rings", author: "J.R.R. Tolkien", isbn: "978-0544003415", category: "fiction", quantity: 6, available: 4, price: 2.5, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 10, title: "The Alchemist", author: "Paulo Coelho", isbn: "978-0062315007", category: "fiction", quantity: 20, available: 15, price: 1.5, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+
+            // Textbooks (₹2.50-₹4.00/hour)
+            { id: 11, title: "Introduction to Algorithms", author: "Thomas Cormen", isbn: "978-0262033848", category: "textbook", quantity: 8, available: 6, price: 3.5, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+            { id: 12, title: "Calculus: Early Transcendentals", author: "James Stewart", isbn: "978-1285741550", category: "textbook", quantity: 10, available: 8, price: 3.0, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 13, title: "Clean Code", author: "Robert Martin", isbn: "978-0132350884", category: "textbook", quantity: 6, available: 4, price: 4.0, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+            { id: 14, title: "The Pragmatic Programmer", author: "Andrew Hunt", isbn: "978-0135957059", category: "textbook", quantity: 5, available: 3, price: 4.0, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 15, title: "Organic Chemistry", author: "Paula Yurkanis Bruice", isbn: "978-0134042282", category: "textbook", quantity: 12, available: 10, price: 2.5, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+            { id: 16, title: "Data Structures and Algorithms", author: "Michael T. Goodrich", isbn: "978-1119554862", category: "textbook", quantity: 8, available: 6, price: 3.5, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+            { id: 17, title: "Physics for Scientists and Engineers", author: "Raymond Serway", isbn: "978-1337553278", category: "textbook", quantity: 10, available: 8, price: 3.0, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 18, title: "Microeconomics", author: "Paul Krugman", isbn: "978-1429283427", category: "textbook", quantity: 8, available: 6, price: 2.5, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+            { id: 19, title: "Psychology: An Introduction", author: "David Myers", isbn: "978-1429244367", category: "textbook", quantity: 9, available: 7, price: 2.5, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 20, title: "Marketing Management", author: "Philip Kotler", isbn: "978-0133856422", category: "textbook", quantity: 7, available: 5, price: 3.5, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+
+            // Non-Fiction (₹1.75-₹3.00/hour)
+            { id: 21, title: "Sapiens", author: "Yuval Noah Harari", isbn: "978-0062316097", category: "nonfiction", quantity: 15, available: 12, price: 2.5, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 22, title: "Atomic Habits", author: "James Clear", isbn: "978-0735211292", category: "nonfiction", quantity: 20, available: 18, price: 2.0, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+            { id: 23, title: "Thinking, Fast and Slow", author: "Daniel Kahneman", isbn: "978-0374533557", category: "nonfiction", quantity: 12, available: 10, price: 2.5, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 24, title: "The Power of Habit", author: "Charles Duhigg", isbn: "978-0812981605", category: "nonfiction", quantity: 15, available: 13, price: 2.0, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+            { id: 25, title: "Educated", author: "Tara Westover", isbn: "978-0399590504", category: "nonfiction", quantity: 8, available: 6, price: 1.75, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 26, title: "The Immortal Life of Henrietta Lacks", author: "Rebecca Skloot", isbn: "978-1439107898", category: "nonfiction", quantity: 10, available: 8, price: 2.0, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+            { id: 27, title: "Born a Crime", author: "Trevor Noah", isbn: "978-0385348758", category: "nonfiction", quantity: 12, available: 10, price: 1.75, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 28, title: "The Tipping Point", author: "Malcolm Gladwell", isbn: "978-0316346627", category: "nonfiction", quantity: 11, available: 9, price: 2.0, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+            { id: 29, title: "Steve Jobs", author: "Walter Isaacson", isbn: "978-1451648539", category: "nonfiction", quantity: 8, available: 6, price: 2.5, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 30, title: "Becoming", author: "Michelle Obama", isbn: "978-1524763138", category: "nonfiction", quantity: 10, available: 8, price: 2.0, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+
+            // Additional books to reach 100
+            { id: 31, title: "The Kite Runner", author: "Khaled Hosseini", isbn: "978-1594480003", category: "fiction", quantity: 12, available: 10, price: 2.0, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 32, title: "Life of Pi", author: "Yann Martel", isbn: "978-0156027328", category: "fiction", quantity: 10, available: 8, price: 2.0, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+            { id: 33, title: "The Book Thief", author: "Markus Zusak", isbn: "978-0375842207", category: "fiction", quantity: 13, available: 11, price: 1.5, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 34, title: "Gone Girl", author: "Gillian Flynn", isbn: "978-0307588371", category: "fiction", quantity: 9, available: 7, price: 2.0, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+            { id: 35, title: "The Hunger Games", author: "Suzanne Collins", isbn: "978-0439023481", category: "fiction", quantity: 15, available: 12, price: 2.0, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 36, title: "The Da Vinci Code", author: "Dan Brown", isbn: "978-0307474278", category: "fiction", quantity: 12, available: 10, price: 2.0, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+            { id: 37, title: "The Girl with the Dragon Tattoo", author: "Stieg Larsson", isbn: "978-0307454544", category: "fiction", quantity: 8, available: 6, price: 2.0, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 38, title: "The Fault in Our Stars", author: "John Green", isbn: "978-0525478812", category: "fiction", quantity: 14, available: 11, price: 1.5, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+            { id: 39, title: "The Chronicles of Narnia", author: "C.S. Lewis", isbn: "978-0061992261", category: "fiction", quantity: 8, available: 6, price: 2.5, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 40, title: "Ender's Game", author: "Orson Scott Card", isbn: "978-0765342294", category: "fiction", quantity: 10, available: 8, price: 2.0, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+            { id: 41, title: "The Martian", author: "Andy Weir", isbn: "978-0804139021", category: "fiction", quantity: 12, available: 10, price: 2.5, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 42, title: "Foundation", author: "Isaac Asimov", isbn: "978-0553803716", category: "fiction", quantity: 7, available: 5, price: 2.0, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+            { id: 43, title: "Hamlet", author: "William Shakespeare", isbn: "978-0743273308", category: "fiction", quantity: 10, available: 8, price: 1.5, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 44, title: "Macbeth", author: "William Shakespeare", isbn: "978-0743273315", category: "fiction", quantity: 8, available: 6, price: 1.5, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+            { id: 45, title: "Romeo and Juliet", author: "William Shakespeare", isbn: "978-0743273292", category: "fiction", quantity: 10, available: 8, price: 1.5, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 46, title: "The Divine Comedy", author: "Dante Alighieri", isbn: "978-0142437223", category: "fiction", quantity: 5, available: 3, price: 2.0, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+            { id: 47, title: "War and Peace", author: "Leo Tolstoy", isbn: "978-1435156312", category: "fiction", quantity: 6, available: 4, price: 2.0, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 48, title: "The Brothers Karamazov", author: "Fyodor Dostoevsky", isbn: "978-0486437910", category: "fiction", quantity: 4, available: 2, price: 2.0, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+            { id: 49, title: "Moby Dick", author: "Herman Melville", isbn: "978-1503280787", category: "fiction", quantity: 7, available: 5, price: 2.0, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 50, title: "Jane Eyre", author: "Charlotte Brontë", isbn: "978-0141439587", category: "fiction", quantity: 8, available: 6, price: 1.5, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+
+            // More textbooks
+            { id: 51, title: "Linear Algebra", author: "Gilbert Strang", isbn: "978-0980232721", category: "textbook", quantity: 9, available: 7, price: 3.5, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 52, title: "Discrete Mathematics", author: "Kenneth Rosen", isbn: "978-0073383095", category: "textbook", quantity: 8, available: 6, price: 3.0, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+            { id: 53, title: "Computer Networks", author: "Andrew Tanenbaum", isbn: "978-0132126953", category: "textbook", quantity: 6, available: 4, price: 3.5, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 54, title: "Database Systems", author: "Ramez Elmasri", isbn: "978-0133970791", category: "textbook", quantity: 7, available: 5, price: 3.5, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+            { id: 55, title: "Operating System Concepts", author: "Abraham Silberschatz", isbn: "978-1118063330", category: "textbook", quantity: 5, available: 3, price: 4.0, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 56, title: "Computer Architecture", author: "John Hennessy", isbn: "978-0124077263", category: "textbook", quantity: 6, available: 4, price: 4.0, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+            { id: 57, title: "Artificial Intelligence", author: "Stuart Russell", isbn: "978-0136042594", category: "textbook", quantity: 8, available: 6, price: 4.0, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 58, title: "Machine Learning", author: "Tom Mitchell", isbn: "978-0078027918", category: "textbook", quantity: 7, available: 5, price: 4.0, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+            { id: 59, title: "Web Development", author: "Jon Duckett", isbn: "978-1118008188", category: "textbook", quantity: 10, available: 8, price: 3.5, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 60, title: "Financial Accounting", author: "Robert Libby", isbn: "978-0078025648", category: "textbook", quantity: 8, available: 6, price: 2.5, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+
+            // More non-fiction
+            { id: 61, title: "How to Win Friends", author: "Dale Carnegie", isbn: "978-0671027032", category: "nonfiction", quantity: 18, available: 15, price: 1.5, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 62, title: "The 5 Love Languages", author: "Gary Chapman", isbn: "978-0802412706", category: "nonfiction", quantity: 10, available: 8, price: 1.5, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+            { id: 63, title: "Mindset", author: "Carol Dweck", isbn: "978-0345472328", category: "nonfiction", quantity: 9, available: 7, price: 2.0, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 64, title: "Grit", author: "Angela Duckworth", isbn: "978-1501111105", category: "nonfiction", quantity: 11, available: 9, price: 2.0, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+            { id: 65, title: "The Diary of a Young Girl", author: "Anne Frank", isbn: "978-0553577129", category: "nonfiction", quantity: 12, available: 10, price: 1.75, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 66, title: "The Art of War", author: "Sun Tzu", isbn: "978-1590302818", category: "nonfiction", quantity: 8, available: 6, price: 2.0, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+            { id: 67, title: "The Prince", author: "Niccolò Machiavelli", isbn: "978-0140449150", category: "nonfiction", quantity: 6, available: 4, price: 2.0, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 68, title: "The Wright Brothers", author: "David McCullough", isbn: "978-1416588265", category: "nonfiction", quantity: 7, available: 5, price: 2.0, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+            { id: 69, title: "The Subtle Art", author: "Mark Manson", isbn: "978-0062457714", category: "nonfiction", quantity: 16, available: 13, price: 1.5, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 70, title: "The Body Keeps the Score", author: "Bessel van der Kolk", isbn: "978-0143127741", category: "nonfiction", quantity: 6, available: 4, price: 2.5, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+            { id: 71, title: "The Psychology of Money", author: "Morgan Housel", isbn: "978-0857197689", category: "nonfiction", quantity: 10, available: 8, price: 2.0, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 72, title: "A Brief History of Time", author: "Stephen Hawking", isbn: "978-0553380163", category: "nonfiction", quantity: 8, available: 6, price: 2.5, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+            { id: 73, title: "The Origin of Species", author: "Charles Darwin", isbn: "978-1503214635", category: "nonfiction", quantity: 5, available: 3, price: 2.5, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 74, title: "Cosmos", author: "Carl Sagan", isbn: "978-0307885159", category: "nonfiction", quantity: 7, available: 5, price: 2.5, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+            { id: 75, title: "The Selfish Gene", author: "Richard Dawkins", isbn: "978-0199291151", category: "nonfiction", quantity: 6, available: 4, price: 2.5, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 76, title: "The Elegant Universe", author: "Brian Greene", isbn: "978-0393338102", category: "nonfiction", quantity: 8, available: 6, price: 2.5, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+            { id: 77, title: "Rich Dad Poor Dad", author: "Robert Kiyosaki", isbn: "978-1612680194", category: "nonfiction", quantity: 20, available: 16, price: 1.5, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 78, title: "The Lean Startup", author: "Eric Ries", isbn: "978-1501176221", category: "nonfiction", quantity: 12, available: 10, price: 2.0, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+            { id: 79, title: "Good to Great", author: "Jim Collins", isbn: "978-0066620992", category: "nonfiction", quantity: 9, available: 7, price: 2.0, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 80, title: "The Intelligent Investor", author: "Benjamin Graham", isbn: "978-0060555663", category: "nonfiction", quantity: 8, available: 6, price: 2.0, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+
+            // Even more books
+            { id: 81, title: "The Power of Now", author: "Eckhart Tolle", isbn: "978-1577314806", category: "nonfiction", quantity: 15, available: 12, price: 1.5, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 82, title: "Man's Search for Meaning", author: "Viktor Frankl", isbn: "978-0807014295", category: "nonfiction", quantity: 10, available: 8, price: 2.0, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+            { id: 83, title: "Outliers", author: "Malcolm Gladwell", isbn: "978-0316017930", category: "nonfiction", quantity: 12, available: 10, price: 2.0, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 84, title: "Blink", author: "Malcolm Gladwell", isbn: "978-0316172325", category: "nonfiction", quantity: 10, available: 8, price: 2.0, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+            { id: 85, title: "Drive", author: "Daniel Pink", isbn: "978-1594488849", category: "nonfiction", quantity: 11, available: 9, price: 2.0, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 86, title: "Flow", author: "Mihaly Csikszentmihalyi", isbn: "978-0061339202", category: "nonfiction", quantity: 8, available: 6, price: 2.0, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+            { id: 87, title: "The 4-Hour Workweek", author: "Tim Ferriss", isbn: "978-0307465351", category: "nonfiction", quantity: 14, available: 11, price: 2.0, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 88, title: "Zero to One", author: "Peter Thiel", isbn: "978-0804139298", category: "nonfiction", quantity: 9, available: 7, price: 2.5, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+            { id: 89, title: "Thinking in Systems", author: "Donella Meadows", isbn: "978-1603580557", category: "nonfiction", quantity: 7, available: 5, price: 2.0, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 90, title: "The Innovator's Dilemma", author: "Clayton Christensen", isbn: "978-0875845855", category: "nonfiction", quantity: 6, available: 4, price: 2.5, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+            { id: 91, title: "The Lean Product Playbook", author: "Dan Olsen", isbn: "978-1118937010", category: "nonfiction", quantity: 8, available: 6, price: 2.0, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 92, title: "Crushing It!", author: "Gary Vaynerchuk", isbn: "978-0062674678", category: "nonfiction", quantity: 13, available: 10, price: 1.5, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+            { id: 93, title: "The 10X Rule", author: "Grant Cardone", isbn: "978-0446564182", category: "nonfiction", quantity: 10, available: 8, price: 1.5, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 94, title: "Start with Why", author: "Simon Sinek", isbn: "978-1591846444", category: "nonfiction", quantity: 12, available: 10, price: 2.0, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" },
+            { id: 95, title: "The 7 Habits", author: "Stephen Covey", isbn: "978-1451639612", category: "nonfiction", quantity: 15, available: 12, price: 1.5, image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=250&fit=crop" },
+            { id: 96, title: "Quiet", author: "Susan Cain", isbn: "978-0307352156", category: "nonfiction", quantity: 8, available: 6, price: 2.0, image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=250&fit=crop" },
+            { id: 97, title: "The Happiness Advantage", author: "Shawn Achor", isbn: "978-0307591548", category: "nonfiction", quantity: 10, available: 8, price: 1.5, image: "https://images.unsplash.com/photo-1507842217153-e21f40a8f86b?w=400&h=250&fit=crop" },
+            { id: 98, title: "Originals", author: "Adam Grant", isbn: "978-0525533655", category: "nonfiction", quantity: 9, available: 7, price: 2.0, image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" },
+            { id: 99, title: "Give and Take", author: "Adam Grant", isbn: "978-0143124986", category: "nonfiction", quantity: 8, available: 6, price: 2.0, image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400&h=250&fit=crop" },
+            { id: 100, title: "The ONE Thing", author: "Gary Keller", isbn: "978-1885167784", category: "nonfiction", quantity: 11, available: 9, price: 1.5, image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop" }
+        ];
+
+        let users = [];
+        let borrowings = [];
+        let currentUser = null;
+        let razorpayKey = 'rzp_test_1DP5mmOlF5G5ag'; // Test key
+
+        // ==================== INITIALIZATION ====================
+        function init() {
+            loadFromStorage();
+            showSection('hero');
+            updateHeroStats();
+            
+            // Check if demo user exists, if not create it
+            if (!users.find(u => u.email === 'demo@college.edu')) {
+                users.push({
+                    id: Date.now(),
+                    name: 'Demo Student',
+                    email: 'demo@college.edu',
+                    college: 'Demo College',
+                    roll: 'DEMO001',
+                    password: '123456',
+                    honor: 100,
+                    studentId: 'STU-' + Date.now().toString().slice(-6),
+                    role: 'student'
+                });
+                saveToStorage();
+            }
+        }
+
+        // ==================== STORAGE ====================
+        function saveToStorage() {
+            localStorage.setItem('library_users', JSON.stringify(users));
+            localStorage.setItem('library_books', JSON.stringify(books));
+            localStorage.setItem('library_borrowings', JSON.stringify(borrowings));
+            localStorage.setItem('library_currentUser', JSON.stringify(currentUser));
+        }
+
+        function loadFromStorage() {
+            const storedUsers = localStorage.getItem('library_users');
+            const storedBooks = localStorage.getItem('library_books');
+            const storedBorrowings = localStorage.getItem('library_borrowings');
+            const storedUser = localStorage.getItem('library_currentUser');
+
+            if (storedUsers) users = JSON.parse(storedUsers);
+            if (storedBooks) books = JSON.parse(storedBooks);
+            if (storedBorrowings) borrowings = JSON.parse(storedBorrowings);
+            if (storedUser) currentUser = JSON.parse(storedUser);
+        }
+
+        // ==================== NOTIFICATIONS ====================
+        function showNotification(message, type = 'success') {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500',
+                warning: 'bg-yellow-500'
+            };
+
+            notification.className = `notification ${colors[type]} text-white px-6 py-4 rounded-xl shadow-2xl font-semibold`;
+            notification.textContent = message;
+            
+            container.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // ==================== SECTION MANAGEMENT ====================
+        function showSection(section) {
+            // Hide all sections
+            const sections = ['heroSection', 'loginSection', 'registerSection', 'homeSection', 
+                            'searchSection', 'borrowedSection', 'adminSection', 'profileSection'];
+            sections.forEach(s => {
+                const el = document.getElementById(s);
+                if (el) el.classList.add('hidden');
+            });
+
+            // Show requested section
+            const sectionMap = {
+                'hero': 'heroSection',
+                'login': 'loginSection',
+                'register': 'registerSection',
+                'home': 'homeSection',
+                'search': 'searchSection',
+                'borrowed': 'borrowedSection',
+                'admin': 'adminSection',
+                'profile': 'profileSection'
+            };
+
+            const sectionId = sectionMap[section];
+            if (sectionId) {
+                document.getElementById(sectionId).classList.remove('hidden');
+                
+                // Load section-specific data
+                if (section === 'home' && currentUser) {
+                    loadHomeData();
+                } else if (section === 'search') {
+                    searchBooks();
+                } else if (section === 'borrowed' && currentUser) {
+                    loadBorrowedBooks();
+                } else if (section === 'admin' && currentUser?.role === 'admin') {
+                    showAdminTab('manageBooks');
+                } else if (section === 'profile' && currentUser) {
+                    loadProfileData();
+                } else if (section === 'hero') {
+                    updateHeroStats();
+                }
+            }
+
+            updateNavigation();
+        }
+
+        function updateNavigation() {
+            const navContent = document.getElementById('navContent');
+            
+            if (!currentUser) {
+                navContent.innerHTML = `
+                    <button onclick="showSection('login')" class="text-white font-semibold px-4 py-2 hover:text-yellow-300 transition-all nav-link">Login</button>
+                    <button onclick="showSection('register')" class="bg-white text-purple-600 font-bold px-6 py-2 rounded-full hover:bg-yellow-300 transition-all">Register</button>
+                `;
+            } else {
+                const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                navContent.innerHTML = `
+                    <div class="flex items-center gap-2 md:gap-4">
+                        <button onclick="showSection('home')" class="text-white font-semibold px-3 py-2 hover:text-yellow-300 transition-all nav-link">Home</button>
+                        <button onclick="showSection('search')" class="text-white font-semibold px-3 py-2 hover:text-yellow-300 transition-all nav-link">Browse</button>
+                        <button onclick="showSection('borrowed')" class="text-white font-semibold px-3 py-2 hover:text-yellow-300 transition-all nav-link">My Books</button>
+                        ${currentUser.role === 'admin' ? '<button onclick="showSection(\'admin\')" class="text-white font-semibold px-3 py-2 hover:text-yellow-300 transition-all nav-link">Admin</button>' : ''}
+                        <button onclick="showSection('profile')" class="text-white font-semibold px-3 py-2 hover:text-yellow-300 transition-all nav-link">Profile</button>
+                        <div class="profile-avatar cursor-pointer" onclick="showSection('profile')" title="${currentUser.name}">${initials}</div>
+                    </div>
+                `;
+            }
+        }
+
+        // ==================== AUTHENTICATION ====================
+        function register() {
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const college = document.getElementById('regCollege').value.trim();
+            const roll = document.getElementById('regRoll').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+            if (!name || !email || !college || !roll || !password) {
+                showNotification('Please fill all fields', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showNotification('Passwords do not match', 'error');
+                return;
+            }
+
+            if (users.find(u => u.email === email)) {
+                showNotification('Email already registered', 'error');
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                college,
+                roll,
+                password,
+                honor: 100,
+                studentId: 'STU-' + Date.now().toString().slice(-6),
+                role: 'student'
+            };
+
+            users.push(newUser);
+            saveToStorage();
+
+            showNotification('Registration successful! Please login.', 'success');
+            showSection('login');
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showNotification('Please enter email and password', 'error');
+                return;
+            }
+
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                currentUser = user;
+                saveToStorage();
+                showNotification(`Welcome back, ${user.name}!`, 'success');
+                
+                if (user.role === 'admin') {
+                    showSection('admin');
+                } else {
+                    showSection('home');
+                }
+            } else {
+                showNotification('Invalid credentials', 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            saveToStorage();
+            showNotification('Logged out successfully', 'info');
+            showSection('hero');
+        }
+
+        // ==================== HERO & HOME ====================
+        function updateHeroStats() {
+            const statsContainer = document.getElementById('heroStats');
+            if (!statsContainer) return;
+
+            const totalBooks = books.length;
+            const totalAvailable = books.reduce((sum, b) => sum + b.available, 0);
+            const activeBorrowings = borrowings.filter(b => b.status === 'active').length;
+            const totalStudents = users.filter(u => u.role === 'student').length;
+
+            statsContainer.innerHTML = `
+                <div class="glass rounded-xl p-4 text-center hover:bg-white/20 transition-all">
+                    <div class="text-3xl font-bold text-white">${totalBooks}</div>
+                    <div class="text-white/80 text-sm">Books</div>
+                </div>
+                <div class="glass rounded-xl p-4 text-center hover:bg-white/20 transition-all">
+                    <div class="text-3xl font-bold text-green-300">${totalAvailable}</div>
+                    <div class="text-white/80 text-sm">Available</div>
+                </div>
+                <div class="glass rounded-xl p-4 text-center hover:bg-white/20 transition-all">
+                    <div class="text-3xl font-bold text-yellow-300">${activeBorrowings}</div>
+                    <div class="text-white/80 text-sm">Borrowed</div>
+                </div>
+                <div class="glass rounded-xl p-4 text-center hover:bg-white/20 transition-all">
+                    <div class="text-3xl font-bold text-blue-300">${totalStudents}</div>
+                    <div class="text-white/80 text-sm">Students</div>
+                </div>
+            `;
+
+            // Update hero buttons
+            const heroButtons = document.getElementById('heroButtons');
+            if (heroButtons) {
+                heroButtons.innerHTML = `
+                    <button onclick="showSection('login')" class="btn-gradient text-white font-bold px-8 py-3 rounded-full text-lg">
+                        Student Login
+                    </button>
+                    <button onclick="showSection('register')" class="bg-white text-purple-600 font-bold px-8 py-3 rounded-full text-lg hover:bg-yellow-300 transition-all">
+                        Register Now
+                    </button>
+                    <button onclick="loginAsAdmin()" class="glass text-white font-bold px-8 py-3 rounded-full text-lg hover:bg-white/20 transition-all">
+                        Admin Demo
+                    </button>
+                `;
+            }
+        }
+
+        function loginAsAdmin() {
+            const admin = users.find(u => u.role === 'admin');
+            if (admin) {
+                currentUser = admin;
+                saveToStorage();
+                showNotification('Admin access granted', 'success');
+                showSection('admin');
+            } else {
+                // Create admin if doesn't exist
+                const newAdmin = {
+                    id: Date.now(),
+                    name: 'Library Admin',
+                    email: 'admin@library.com',
+                    college: 'Library System',
+                    roll: 'ADMIN',
+                    password: 'admin123',
+                    honor: 100,
+                    studentId: 'ADM-001',
+                    role: 'admin'
+                };
+                users.push(newAdmin);
+                saveToStorage();
+                currentUser = newAdmin;
+                showNotification('Admin account created', 'success');
+                showSection('admin');
+            }
+        }
+
+        function loadHomeData() {
+            if (!currentUser) return;
+
+            // Update welcome
+            document.getElementById('welcomeName').textContent = currentUser.name;
+            document.getElementById('studentIdDisplay').textContent = currentUser.studentId;
+            document.getElementById('honorScore').textContent = `Honor: ${currentUser.honor}`;
+
+            // Update avatar
+            const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+            document.getElementById('profileAvatar').textContent = initials;
+
+            // Update my books count
+            const myBooks = borrowings.filter(b => b.userId === currentUser.id && b.status === 'active').length;
+            document.getElementById('myBooksCount').textContent = `${myBooks} book${myBooks !== 1 ? 's' : ''} borrowed`;
+
+            // Update dashboard stats
+            const dashboardStats = document.getElementById('dashboardStats');
+            if (dashboardStats) {
+                const myBooks = borrowings.filter(b => b.userId === currentUser.id && b.status === 'active');
+                const totalCharges = myBooks.reduce((sum, b) => {
+                    const { currentCharge } = calculateCurrentCharge(b);
+                    return sum + currentCharge;
+                }, 0);
+                const totalPayments = borrowings.filter(b => b.userId === currentUser.id && b.paymentId).length;
+                const overdue = myBooks.filter(b => new Date(b.dueDate) < new Date()).length;
+
+                dashboardStats.innerHTML = `
+                    <div class="stat-card rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-white">${myBooks.length}</div>
+                        <div class="text-white/70 text-sm">Active Books</div>
+                    </div>
+                    <div class="stat-card rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-yellow-300">₹${totalCharges.toFixed(2)}</div>
+                        <div class="text-white/70 text-sm">Live Charges</div>
+                    </div>
+                    <div class="stat-card rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-green-300">${totalPayments}</div>
+                        <div class="text-white/70 text-sm">Total Payments</div>
+                    </div>
+                    <div class="stat-card rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold ${overdue > 0 ? 'text-red-400' : 'text-green-300'}">${overdue}</div>
+                        <div class="text-white/70 text-sm">Overdue</div>
+                    </div>
+                `;
+            }
+        }
+
+        // ==================== BOOK SEARCH & FILTER ====================
+        function searchBooks() {
+            const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+            const resultsContainer = document.getElementById('searchResults');
+            
+            if (!resultsContainer) return;
+
+            const filtered = books.filter(book => 
+                book.title.toLowerCase().includes(searchTerm) ||
+                book.author.toLowerCase().includes(searchTerm) ||
+                book.isbn.includes(searchTerm)
+            );
+
+            displayBookCards(filtered, resultsContainer);
+        }
+
+        function filterBooks(category) {
+            const resultsContainer = document.getElementById('searchResults');
+            if (!resultsContainer) return;
+
+            let filtered;
+            if (category === 'all') {
+                filtered = books;
+            } else if (category === 'available') {
+                filtered = books.filter(b => b.available > 0);
+            } else {
+                filtered = books.filter(b => b.category === category);
+            }
+
+            displayBookCards(filtered, resultsContainer);
+        }
+
+        function displayBookCards(booksArray, container) {
+            if (booksArray.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full glass rounded-2xl p-12 text-center text-white">
+                        <div class="text-6xl mb-4">📚</div>
+                        <div class="text-xl font-semibold">No books found</div>
+                        <div class="text-white/70 mt-2">Try a different search or filter</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = booksArray.map(book => {
+                const categoryClass = book.category === 'fiction' ? 'category-badge-fiction' : 
+                                     book.category === 'textbook' ? 'category-badge-textbook' : 
+                                     'category-badge-nonfiction';
+                
+                const isAvailable = book.available > 0;
+                const canBorrow = currentUser && isAvailable && currentUser.role === 'student';
+
+                return `
+                    <div class="glass rounded-2xl overflow-hidden card-3d hover:shadow-2xl relative group">
+                        <div class="relative overflow-hidden h-48">
+                            <img src="${book.image}" alt="${book.title}" class="book-image w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-all"></div>
+                            <span class="absolute top-2 right-2 badge ${categoryClass}">${book.category}</span>
+                        </div>
+                        
+                        <div class="p-5 space-y-3">
+                            <h3 class="text-lg font-bold text-white leading-tight">${book.title}</h3>
+                            <p class="text-white/80 text-sm">by ${book.author}</p>
+                            
+                            <div class="flex justify-between items-center">
+                                <span class="badge ${isAvailable ? 'bg-green-500/80' : 'bg-red-500/80'} text-white text-xs">
+                                    ${isAvailable ? `Available: ${book.available}` : 'Out of Stock'}
+                                </span>
+                                <span class="price-tag text-white font-bold px-3 py-1 rounded-full text-xs">
+                                    ₹${book.price}/hr
+                                </span>
+                            </div>
+
+                            ${canBorrow ? `
+                                <button onclick="initiateBorrow(${book.id})" 
+                                        class="w-full btn-gradient text-white font-bold py-2 rounded-lg mt-2">
+                                    Borrow & Pay
+                                </button>
+                            ` : !currentUser ? `
+                                <button onclick="showSection('login')" 
+                                        class="w-full bg-white/20 hover:bg-white/30 text-white font-bold py-2 rounded-lg mt-2 transition-all">
+                                    Login to Borrow
+                                </button>
+                            ` : currentUser.role === 'admin' ? `
+                                <div class="text-xs text-white/60 text-center">Admin view - Use Admin Panel</div>
+                            ` : `
+                                <div class="w-full bg-red-500/80 text-white font-bold py-2 rounded-lg mt-2 text-center">
+                                    Unavailable
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== BORROWING & PAYMENT ====================
+        function initiateBorrow(bookId) {
+            if (!currentUser) {
+                showNotification('Please login first', 'error');
+                showSection('login');
+                return;
+            }
+
+            if (currentUser.role !== 'student') {
+                showNotification('Only students can borrow books', 'error');
+                return;
+            }
+
+            const book = books.find(b => b.id === bookId);
+            if (!book || book.available === 0) {
+                showNotification('Book not available', 'error');
+                return;
+            }
+
+            // Check max books
+            const userBorrowings = borrowings.filter(b => b.userId === currentUser.id && b.status === 'active');
+            if (userBorrowings.length >= 3) {
+                showNotification('Maximum 3 books at a time', 'error');
+                return;
+            }
+
+            // Check if already borrowed
+            const existing = borrowings.find(b => b.bookId === bookId && b.userId === currentUser.id && b.status === 'active');
+            if (existing) {
+                showNotification('You already borrowed this book', 'error');
+                return;
+            }
+
+            // Calculate reading charge for 7 days (168 hours)
+            const readingCharge = book.price * 168; // 7 days * 24 hours
+            const amountInPaise = Math.round(readingCharge * 100);
+
+            // Prepare Razorpay order
+            const orderData = {
+                amount: amountInPaise, // in paise
+                currency: 'INR',
+                receipt: 'LIB-' + Date.now(),
+                notes: {
+                    book_title: book.title,
+                    student_email: currentUser.email,
+                    student_id: currentUser.studentId
+                }
+            };
+
+            // Create Razorpay order
+            fetch('https://api.razorpay.com/v1/orders', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Basic ' + btoa(razorpayKey + ':')
+                },
+                body: JSON.stringify(orderData)
+            })
+            .then(response => response.json())
+            .then(order => {
+                if (order.error) {
+                    throw new Error(order.error.description || 'Payment failed');
+                }
+                openRazorpayCheckout(order, book, readingCharge);
+            })
+            .catch(error => {
+                console.error('Payment error:', error);
+                // For demo purposes, if Razorpay fails, simulate payment
+                showNotification('Using demo payment mode', 'info');
+                setTimeout(() => {
+                    completeBorrowing(book, null, readingCharge);
+                }, 1000);
+            });
+        }
+
+        function openRazorpayCheckout(order, book, readingCharge) {
+            const options = {
+                key: razorpayKey,
+                amount: order.amount,
+                currency: order.currency,
+                name: 'College Library',
+                description: `Reading charge for ${book.title}`,
+                order_id: order.id,
+                handler: function (response) {
+                    // Payment successful
+                    completeBorrowing(book, response, readingCharge);
+                },
+                prefill: {
+                    name: currentUser.name,
+                    email: currentUser.email,
+                    contact: '9999999999' // You can collect this from user
+                },
+                theme: {
+                    color: '#667eea'
+                },
+                modal: {
+                    ondismiss: function() {
+                        showNotification('Payment cancelled', 'info');
+                    }
+                }
+            };
+
+            const rzp = new Razorpay(options);
+            rzp.open();
+        }
+
+        function completeBorrowing(book, paymentResponse, readingCharge) {
+            // Create borrowing record
+            const borrowing = {
+                id: Date.now(),
+                bookId: book.id,
+                userId: currentUser.id,
+                borrowTimestamp: Date.now(),
+                dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                status: 'active',
+                baseHourlyRate: book.price,
+                readingCharge: readingCharge,
+                paymentId: paymentResponse ? paymentResponse.razorpay_payment_id : 'DEMO-PAY-' + Date.now(),
+                paymentStatus: 'paid'
+            };
+
+            borrowings.push(borrowing);
+            
+            // Update book availability
+            book.available--;
+
+            // Update user honor (slight increase for borrowing)
+            currentUser.honor = Math.min(100, currentUser.honor + 2);
+            
+            saveToStorage();
+
+            showNotification(
+                `Success! Paid ₹${readingCharge.toFixed(2)} for "${book.title}"`, 
+                'success'
+            );
+
+            // Refresh current view
+            if (document.getElementById('searchSection') && !document.getElementById('searchSection').classList.contains('hidden')) {
+                searchBooks();
+            }
+        }
+
+        // ==================== BORROWED BOOKS ====================
+        function loadBorrowedBooks() {
+            if (!currentUser) return;
+
+            const container = document.getElementById('borrowedBooksList');
+            const userBorrowings = borrowings.filter(b => b.userId === currentUser.id && b.status === 'active');
+
+            if (userBorrowings.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full glass rounded-2xl p-12 text-center text-white">
+                        <div class="text-6xl mb-4">📚</div>
+                        <div class="text-xl font-semibold">No books borrowed</div>
+                        <div class="text-white/70 mt-2">Start browsing to find your next read!</div>
+                        <button onclick="showSection('search')" class="btn-gradient text-white font-bold px-6 py-2 rounded-full mt-4">
+                            Browse Books
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Calculate total live charges
+            let totalCharges = 0;
+            userBorrowings.forEach(b => {
+                const { currentCharge } = calculateCurrentCharge(b);
+                totalCharges += currentCharge;
+            });
+
+            let html = `
+                <div class="col-span-full glass rounded-2xl p-6 mb-2">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="text-white font-bold text-xl">Total Live Charges</div>
+                            <div class="text-yellow-300 text-2xl font-bold mt-1 pulse-live">₹${totalCharges.toFixed(2)}</div>
+                            <div class="text-white/70 text-xs mt-1">Updates in real-time every 10 seconds</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-white font-bold">${userBorrowings.length} Book${userBorrowings.length !== 1 ? 's' : ''}</div>
+                            <div class="text-white/70 text-sm">Max: 3 books</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            html += userBorrowings.map(borrowing => {
+                const book = books.find(b => b.id === borrowing.bookId);
+                const { hoursElapsed, currentCharge } = calculateCurrentCharge(borrowing);
+                const isOverdue = new Date(borrowing.dueDate) < new Date();
+                const isPaid = borrowing.paymentStatus === 'paid';
+
+                return `
+                    <div class="glass rounded-2xl overflow-hidden ${isOverdue ? 'border-2 border-red-500 overdue-glow' : ''} relative">
+                        ${isPaid ? '<div class="absolute top-2 right-2 badge paid-badge text-white text-xs">PAID</div>' : ''}
+                        
+                        <div class="p-6 space-y-4">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-lg font-bold text-white">${book?.title || 'Unknown'}</h3>
+                                    <p class="text-white/80 text-sm">by ${book?.author || 'Unknown'}</p>
+                                </div>
+                                <span class="badge ${isOverdue ? 'bg-red-500' : 'bg-green-500'} text-white text-xs">
+                                    ${isOverdue ? 'OVERDUE' : 'ACTIVE'}
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3 text-sm">
+                                <div class="glass rounded-lg p-3">
+                                    <div class="text-white/60 text-xs">Borrowed</div>
+                                    <div class="text-white font-semibold">${new Date(borrowing.borrowTimestamp).toLocaleDateString()}</div>
+                                </div>
+                                <div class="glass rounded-lg p-3">
+                                    <div class="text-white/60 text-xs">Due Date</div>
+                                    <div class="text-white font-semibold ${isOverdue ? 'text-red-400' : ''}">${borrowing.dueDate}</div>
+                                </div>
+                                <div class="glass rounded-lg p-3">
+                                    <div class="text-white/60 text-xs">Rate</div>
+                                    <div class="text-white font-semibold">₹${borrowing.baseHourlyRate}/hr</div>
+                                </div>
+                                <div class="glass rounded-lg p-3">
+                                    <div class="text-white/60 text-xs">Hours Read</div>
+                                    <div class="text-white font-semibold">${hoursElapsed.toFixed(1)}h</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-xl p-4 border border-yellow-500/30">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <div class="text-white/70 text-xs">Live Charge</div>
+                                        <div class="text-yellow-300 text-2xl font-bold pulse-live">₹${currentCharge.toFixed(2)}</div>
+                                    </div>
+                                    ${isOverdue ? '<div class="text-red-400 font-bold text-xs text-right">⚠️ Overdue<br>Return Now!</div>' : ''}
+                                </div>
+                            </div>
+
+                            <button onclick="returnBook(${borrowing.id})" 
+                                    class="w-full btn-gradient text-white font-bold py-3 rounded-xl hover:scale-[1.02] transition-all">
+                                Return Book & Pay Final Charge
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+        }
+
+        function calculateCurrentCharge(borrowing) {
+            const now = Date.now();
+            const borrowTime = borrowing.borrowTimestamp;
+            const hoursElapsed = (now - borrowTime) / (1000 * 60 * 60);
+            const currentCharge = hoursElapsed * borrowing.baseHourlyRate;
+            return { hoursElapsed, currentCharge };
+        }
+
+        function returnBook(borrowingId) {
+            const borrowing = borrowings.find(b => b.id === borrowingId);
+            if (!borrowing) return;
+
+            const book = books.find(b => b.id === borrowing.bookId);
+            const { hoursElapsed, currentCharge } = calculateCurrentCharge(borrowing);
+
+            // Calculate final charge (subtract prepayment if any)
+            const finalCharge = Math.max(0, currentCharge - borrowing.readingCharge);
+
+            borrowing.status = 'returned';
+            borrowing.returnTimestamp = Date.now();
+            borrowing.finalHours = hoursElapsed;
+            borrowing.finalCharge = finalCharge;
+            borrowing.totalAmount = currentCharge;
+
+            if (book) {
+                book.available++;
+            }
+
+            // Update honor based on timeliness
+            if (new Date(borrowing.dueDate) >= new Date()) {
+                currentUser.honor = Math.min(100, currentUser.honor + 5);
+                showNotification(`Returned on time! Honor +5. Final charge: ₹${finalCharge.toFixed(2)}`, 'success');
+            } else {
+                currentUser.honor = Math.max(0, currentUser.honor - 10);
+                showNotification(`Returned late. Honor -10. Final charge: ₹${finalCharge.toFixed(2)}`, 'warning');
+            }
+
+            saveToStorage();
+            loadBorrowedBooks();
+        }
+
+        // ==================== ADMIN FUNCTIONS ====================
+        function showAdminTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.admin-tab').forEach(tab => tab.classList.add('hidden'));
+            
+            // Show selected tab
+            const tabMap = {
+                'manageBooks': 'manageBooksTab',
+                'addBook': 'addBookTab',
+                'viewAll': 'viewAllTab',
+                'students': 'studentsTab'
+            };
+
+            if (tabMap[tabName]) {
+                document.getElementById(tabMap[tabName]).classList.remove('hidden');
+            }
+
+            // Update button styles
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                btn.classList.remove('text-white');
+                btn.classList.add('text-white/70');
+            });
+
+            event.target.classList.remove('text-white/70');
+            event.target.classList.add('text-white');
+
+            // Load data
+            if (tabName === 'manageBooks') loadAdminBooks();
+            if (tabName === 'viewAll') loadAllTransactions();
+            if (tabName === 'students') loadStudentsList();
+        }
+
+        function loadAdminBooks() {
+            const container = document.getElementById('adminBookList');
+            if (!container) return;
+
+            container.innerHTML = books.map(book => `
+                <div class="glass rounded-xl p-4 border border-white/10 hover:border-white/30 transition-all">
+                    <h4 class="text-white font-bold mb-2">${book.title}</h4>
+                    <div class="text-white/80 text-sm mb-3">${book.author}</div>
+                    
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between items-center">
+                            <span class="text-white/60">Total:</span>
+                            <input type="number" value="${book.quantity}" 
+                                   onchange="updateBookQuantity(${book.id}, this.value)"
+                                   class="w-16 px-2 py-1 glass rounded text-white text-center">
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-white/60">Available:</span>
+                            <input type="number" value="${book.available}" 
+                                   onchange="updateBookAvailable(${book.id}, this.value)"
+                                   class="w-16 px-2 py-1 glass rounded text-white text-center">
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-white/60">Rate (₹/hr):</span>
+                            <input type="number" value="${book.price}" min="1" max="5" step="0.5"
+                                   onchange="updateBookPrice(${book.id}, this.value)"
+                                   class="w-16 px-2 py-1 glass rounded text-white text-center">
+                        </div>
+                    </div>
+
+                    <button onclick="deleteBook(${book.id})" 
+                            class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-2 rounded-lg mt-3 transition-all">
+                        Delete Book
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function addNewBook() {
+            const title = document.getElementById('newBookTitle').value.trim();
+            const author = document.getElementById('newBookAuthor').value.trim();
+            const isbn = document.getElementById('newBookISBN').value.trim();
+            const category = document.getElementById('newBookCategory').value;
+            const quantity = parseInt(document.getElementById('newBookQuantity').value);
+            const price = parseFloat(document.getElementById('newBookPrice').value);
+            const image = document.getElementById('newBookImage').value.trim();
+
+            if (!title || !author || !isbn || !category || !quantity || !price) {
+                showNotification('Please fill all required fields', 'error');
+                return;
+            }
+
+            if (price < 1 || price > 5) {
+                showNotification('Hourly rate must be between ₹1 and ₹5', 'error');
+                return;
+            }
+
+            const newBook = {
+                id: Date.now(),
+                title,
+                author,
+                isbn,
+                category,
+                quantity,
+                available: quantity,
+                price: price,
+                image: image || 'https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=250&fit=crop'
+            };
+
+            books.push(newBook);
+            saveToStorage();
+
+            // Clear form
+            document.getElementById('newBookTitle').value = '';
+            document.getElementById('newBookAuthor').value = '';
+            document.getElementById('newBookISBN').value = '';
+            document.getElementById('newBookCategory').value = '';
+            document.getElementById('newBookQuantity').value = '';
+            document.getElementById('newBookPrice').value = '';
+            document.getElementById('newBookImage').value = '';
+
+            showNotification('Book added successfully!', 'success');
+            loadAdminBooks();
+        }
+
+        function updateBookQuantity(bookId, newQuantity) {
+            const book = books.find(b => b.id === bookId);
+            if (book) {
+                book.quantity = parseInt(newQuantity);
+                if (book.available > book.quantity) {
+                    book.available = book.quantity;
+                }
+                saveToStorage();
+                showNotification('Quantity updated', 'success');
+            }
+        }
+
+        function updateBookAvailable(bookId, newAvailable) {
+            const book = books.find(b => b.id === bookId);
+            if (book) {
+                const available = parseInt(newAvailable);
+                if (available <= book.quantity) {
+                    book.available = available;
+                    saveToStorage();
+                    showNotification('Availability updated', 'success');
+                } else {
+                    showNotification('Available cannot exceed total quantity', 'error');
+                    loadAdminBooks();
+                }
+            }
+        }
+
+        function updateBookPrice(bookId, newPrice) {
+            const book = books.find(b => b.id === bookId);
+            if (book) {
+                const price = parseFloat(newPrice);
+                if (price >= 1 && price <= 5) {
+                    book.price = price;
+                    saveToStorage();
+                    showNotification('Price updated', 'success');
+                } else {
+                    showNotification('Price must be between ₹1 and ₹5', 'error');
+                    loadAdminBooks();
+                }
+            }
+        }
+
+        function deleteBook(bookId) {
+            if (!confirm('Are you sure you want to delete this book?')) return;
+
+            books = books.filter(b => b.id !== bookId);
+            saveToStorage();
+            showNotification('Book deleted', 'success');
+            loadAdminBooks();
+        }
+
+        function loadAllTransactions() {
+            const container = document.getElementById('allTransactionsList');
+            if (!container) return;
+
+            if (borrowings.length === 0) {
+                container.innerHTML = '<div class="text-center py-8">No transactions yet</div>';
+                return;
+            }
+
+            const activeBorrowings = borrowings.filter(b => b.status === 'active');
+
+            if (activeBorrowings.length === 0) {
+                container.innerHTML = '<div class="text-center py-8">No active transactions</div>';
+                return;
+            }
+
+            const html = `
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="glass">
+                            <th class="p-3 border border-white/10">Student</th>
+                            <th class="p-3 border border-white/10">Book</th>
+                            <th class="p-3 border border-white/10">Borrowed</th>
+                            <th class="p-3 border border-white/10">Due</th>
+                            <th class="p-3 border border-white/10">Rate</th>
+                            <th class="p-3 border border-white/10">Live Charge</th>
+                            <th class="p-3 border border-white/10">Payment</th>
+                            <th class="p-3 border border-white/10">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${activeBorrowings.map(b => {
+                            const book = books.find(bk => bk.id === b.bookId);
+                            const user = users.find(u => u.id === b.userId);
+                            const isOverdue = new Date(b.dueDate) < new Date();
+                            const { hoursElapsed, currentCharge } = calculateCurrentCharge(b);
+                            
+                            return `
+                                <tr class="${isOverdue ? 'bg-red-500/20' : 'glass'} hover:bg-white/10 transition-all">
+                                    <td class="p-3 border border-white/10 text-white">${user?.name || 'Unknown'}</td>
+                                    <td class="p-3 border border-white/10 text-white">${book?.title || 'Unknown'}</td>
+                                    <td class="p-3 border border-white/10 text-white/80">${new Date(b.borrowTimestamp).toLocaleDateString()}</td>
+                                    <td class="p-3 border border-white/10 ${isOverdue ? 'text-red-400 font-bold' : 'text-white/80'}">${b.dueDate}</td>
+                                    <td class="p-3 border border-white/10 text-white">₹${b.baseHourlyRate}/hr</td>
+                                    <td class="p-3 border border-white/10 text-yellow-300 font-bold">₹${currentCharge.toFixed(2)} (${hoursElapsed.toFixed(1)}h)</td>
+                                    <td class="p-3 border border-white/10">
+                                        <span class="badge ${b.paymentStatus === 'paid' ? 'bg-green-500' : 'bg-yellow-500'} text-white text-xs">
+                                            ${b.paymentStatus === 'paid' ? 'PAID' : 'PENDING'}
+                                        </span>
+                                    </td>
+                                    <td class="p-3 border border-white/10">
+                                        <span class="badge ${isOverdue ? 'bg-red-500' : 'bg-green-500'} text-white text-xs">
+                                            ${isOverdue ? 'OVERDUE' : 'ACTIVE'}
+                                        </span>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+            container.innerHTML = html;
+        }
+
+        function loadStudentsList() {
+            const container = document.getElementById('studentsList');
+            if (!container) return;
+
+            const students = users.filter(u => u.role === 'student');
+
+            if (students.length === 0) {
+                container.innerHTML = '<div class="col-span-full text-center text-white py-8">No students registered</div>';
+                return;
+            }
+
+            container.innerHTML = students.map(student => {
+                const borrowingsCount = borrowings.filter(b => b.userId === student.id && b.status === 'active').length;
+                const totalPayments = borrowings.filter(b => b.userId === student.id && b.paymentStatus === 'paid').length;
+
+                return `
+                    <div class="glass rounded-xl p-4 border border-white/10 hover:border-white/30 transition-all">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <div class="text-white font-bold">${student.name}</div>
+                                <div class="text-white/70 text-sm">${student.email}</div>
+                            </div>
+                            <div class="honor-badge text-white px-3 py-1 rounded-full text-xs font-bold">
+                                Honor: ${student.honor}
+                            </div>
+                        </div>
+                        <div class="text-white/60 text-xs space-y-1">
+                            <div>ID: ${student.studentId}</div>
+                            <div>College: ${student.college}</div>
+                            <div>Roll: ${student.roll}</div>
+                            <div class="flex gap-2 mt-2">
+                                <span class="badge bg-blue-500/80 text-white">${borrowingsCount} Active</span>
+                                <span class="badge bg-green-500/80 text-white">${totalPayments} Paid</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== PROFILE ====================
+        function loadProfileData() {
+            if (!currentUser) return;
+
+            // Profile details
+            document.getElementById('profileDetails').innerHTML = `
+                <div><span class="font-semibold">Name:</span> ${currentUser.name}</div>
+                <div><span class="font-semibold">Email:</span> ${currentUser.email}</div>
+                <div><span class="font-semibold">Student ID:</span> ${currentUser.studentId}</div>
+                <div><span class="font-semibold">College:</span> ${currentUser.college}</div>
+                <div><span class="font-semibold">Roll No:</span> ${currentUser.roll}</div>
+            `;
+
+            // Avatar and honor
+            const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+            document.getElementById('profileAvatarLarge').textContent = initials;
+            document.getElementById('honorBadge').textContent = `Honor: ${currentUser.honor}`;
+
+            // Payment history
+            const paymentHistory = document.getElementById('paymentHistory');
+            const userPayments = borrowings.filter(b => b.userId === currentUser.id && b.paymentStatus === 'paid');
+
+            if (userPayments.length === 0) {
+                paymentHistory.innerHTML = '<div class="text-white/60 text-sm">No payment history</div>';
+            } else {
+                paymentHistory.innerHTML = userPayments.slice(0, 5).map(p => {
+                    const book = books.find(b => b.id === p.bookId);
+                    return `
+                        <div class="glass rounded-lg p-3 flex justify-between items-center">
+                            <div class="text-sm">
+                                <div class="font-semibold text-white">${book?.title || 'Unknown'}</div>
+                                <div class="text-white/60 text-xs">${new Date(p.borrowTimestamp).toLocaleDateString()}</div>
+                            </div>
+                            <div class="text-yellow-300 font-bold">₹${p.readingCharge?.toFixed(2) || '0.00'}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Reading stats
+            const readingStats = document.getElementById('readingStats');
+            const userBorrowings = borrowings.filter(b => b.userId === currentUser.id);
+            const activeBorrowings = userBorrowings.filter(b => b.status === 'active');
+            const returnedBorrowings = userBorrowings.filter(b => b.status === 'returned');
+
+            let totalHours = 0;
+            let totalCharges = 0;
+            returnedBorrowings.forEach(b => {
+                if (b.finalHours) totalHours += b.finalHours;
+                if (b.totalAmount) totalCharges += b.totalAmount;
+            });
+
+            readingStats.innerHTML = `
+                <div class="glass rounded-lg p-3">
+                    <div class="text-white/60 text-xs">Total Books Borrowed</div>
+                    <div class="text-white font-bold text-xl">${userBorrowings.length}</div>
+                </div>
+                <div class="glass rounded-lg p-3">
+                    <div class="text-white/60 text-xs">Currently Reading</div>
+                    <div class="text-green-300 font-bold text-xl">${activeBorrowings.length}</div>
+                </div>
+                <div class="glass rounded-lg p-3">
+                    <div class="text-white/60 text-xs">Total Hours Read</div>
+                    <div class="text-blue-300 font-bold text-xl">${totalHours.toFixed(1)}h</div>
+                </div>
+                <div class="glass rounded-lg p-3">
+                    <div class="text-white/60 text-xs">Total Amount Paid</div>
+                    <div class="text-yellow-300 font-bold text-xl">₹${totalCharges.toFixed(2)}</div>
+                </div>
+            `;
+        }
+
+        // ==================== AUTO REFRESH ====================
+        setInterval(() => {
+            // Auto refresh borrowed books and admin view
+            if (currentUser) {
+                const borrowedSection = document.getElementById('borrowedSection');
+                const viewAllTab = document.getElementById('viewAllTab');
+                
+                if (borrowedSection && !borrowedSection.classList.contains('hidden')) {
+                    loadBorrowedBooks();
+                }
+                
+                if (viewAllTab && !viewAllTab.classList.contains('hidden')) {
+                    loadAllTransactions();
+                }
+
+                // Update home stats if on home
+                const homeSection = document.getElementById('homeSection');
+                if (homeSection && !homeSection.classList.contains('hidden')) {
+                    loadHomeData();
+                }
+            }
+        }, 10000); // Every 10 seconds
+
+        // Initialize on load
+        window.onload = init;
+    </script>
+</body>
+</html>
